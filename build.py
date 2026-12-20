@@ -25,8 +25,7 @@ for name,url in sources.items():
     except Exception as e: print(name,e)
 asia=re.compile(r'台湾|香港|日本|韩国|新加坡|TW|HK|JP|KR|SG|Taiwan|Hong|Japan|Korea|Singapore',re.I)
 us=re.compile(r'美国|US|United States|America',re.I)
-tw=[n for n in alln if 'TW_39' in unquote(n)]
-sel=tw[:1]+[n for n in alln if asia.search(unquote(n)) and n not in tw][:79]+[n for n in alln if us.search(unquote(n))][:80]
+sel=[n for n in alln if asia.search(unquote(n))][:80]+[n for n in alln if us.search(unquote(n))][:80]
 seen2=set(); out=[]
 for n in sel:
     k=n.split('#')[0]
