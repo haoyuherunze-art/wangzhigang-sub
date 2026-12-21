@@ -2,7 +2,6 @@ import urllib.request, base64, re, collections, os
 from urllib.parse import unquote
 sources={
  "tw": "https://raw.githubusercontent.com/haoyuherunze-art/tw-us-hk-sub/main/output/filtered.txt",
- "free18": "https://raw.githubusercontent.com/free18/v2ray/main/v.txt",
  "leilaomi": "https://raw.githubusercontent.com/LeilaoMi/AutoMergePublicNodes-Optimized/main/output/verified.txt",
  "vincent": "https://raw.githubusercontent.com/vincent20240707/free-v2ray-nodes/main/nodes.txt",
  "nichecer": "https://raw.githubusercontent.com/nichecer/v2ray-node-share/main/sub.txt",
