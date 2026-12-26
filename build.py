@@ -1,8 +1,10 @@
 import urllib.request, base64, collections, os
-sources={
- "tested735": "https://735754647.github.io/Free-Nodes/v2ray.txt",
- "alirewa": "https://raw.githubusercontent.com/Alirewa/V2ray-Configs/main/sub1.txt",
-}
+sources=[
+ ("HK",36,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-HK.txt"),
+ ("JP",50,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-JP.txt"),
+ ("KR",34,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-KR.txt"),
+ ("SG",30,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-SG.txt"),
+]
 def fetch(u):
     req=urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"})
     return urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore').strip()
@@ -12,15 +14,17 @@ def nodes(text):
         except Exception: pass
     return [l.strip() for l in text.splitlines() if '://' in l]
 out=[]; seen=set()
-for name,url in sources.items():
+for name,cap,url in sources:
     try:
+        c=0
         for n in nodes(fetch(url)):
+            if c>=cap: break
             if n.split('://')[0] not in ('vless','vmess','trojan','ss'): continue
             k=n.split('#')[0]
             if k in seen: continue
-            seen.add(k); out.append(n)
+            seen.add(k); out.append(n); c+=1
+        print(name,c)
     except Exception as e: print(name,e)
-out=out[:150]
 print('selected',len(out))
 os.makedirs('output',exist_ok=True)
 open('output/sub.txt','w').write(base64.b64encode('\n'.join(out).encode()).decode())
