@@ -1,10 +1,11 @@
-import urllib.request, base64, collections, os
-sources=[
- ("HK",36,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-HK.txt"),
- ("JP",50,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-JP.txt"),
- ("KR",34,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-KR.txt"),
- ("SG",30,"https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/by-country/v2ray-base64-SG.txt"),
-]
+import urllib.request, base64, re, collections, os
+from urllib.parse import unquote
+sources={
+ "tw": "https://raw.githubusercontent.com/haoyuherunze-art/tw-us-hk-sub/main/output/filtered.txt",
+ "leilaomi": "https://raw.githubusercontent.com/LeilaoMi/AutoMergePublicNodes-Optimized/main/output/verified.txt",
+ "vincent": "https://raw.githubusercontent.com/vincent20240707/free-v2ray-nodes/main/nodes.txt",
+ "nichecer": "https://raw.githubusercontent.com/nichecer/v2ray-node-share/main/sub.txt",
+}
 def fetch(u):
     req=urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"})
     return urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore').strip()
@@ -13,18 +14,23 @@ def nodes(text):
         try: text=base64.b64decode(text+'='*(-len(text)%4)).decode('utf-8','ignore')
         except Exception: pass
     return [l.strip() for l in text.splitlines() if '://' in l]
-out=[]; seen=set()
-for name,cap,url in sources:
+alln=[]; seen=set()
+for name,url in sources.items():
     try:
-        c=0
         for n in nodes(fetch(url)):
-            if c>=cap: break
-            if n.split('://')[0] not in ('vless','vmess','trojan','ss'): continue
             k=n.split('#')[0]
             if k in seen: continue
-            seen.add(k); out.append(n); c+=1
-        print(name,c)
+            seen.add(k); alln.append(n)
     except Exception as e: print(name,e)
+alln=[n for n in alln if 'TW_39' not in unquote(n)]
+asia=re.compile(r'台湾|香港|日本|韩国|新加坡|TW|HK|JP|KR|SG|Taiwan|Hong|Japan|Korea|Singapore',re.I)
+us=re.compile(r'美国|US|United States|America',re.I)
+sel=[n for n in alln if asia.search(unquote(n))][:80]+[n for n in alln if us.search(unquote(n))][:80]
+seen2=set(); out=[]
+for n in sel:
+    k=n.split('#')[0]
+    if k in seen2: continue
+    seen2.add(k); out.append(n)
 print('selected',len(out))
 os.makedirs('output',exist_ok=True)
 open('output/sub.txt','w').write(base64.b64encode('\n'.join(out).encode()).decode())
